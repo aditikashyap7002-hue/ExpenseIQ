@@ -41,7 +41,7 @@ I installed the CodeZero AI IDE extension in VS Code and used it during developm
 5. Fixing configuration: helped correct package.json so Render could build and start the project. I verified with a successful deployment.
 
 ## Known Limitations
-- Data may reset when the free server restarts.
+- Expenses are stored in MongoDB Atlas, so data stays saved after server restarts.
 - There is no user login, so all visitors share the same expense list.
 
 
