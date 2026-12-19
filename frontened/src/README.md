@@ -47,5 +47,5 @@ I used the Code0 VS Code extension during development to understand the project 
 5. Testing: helped validate API responses and total calculation with sample expenses.
 
 ## Known Limitations
-- Data is stored in a JSON file, so it may reset when the free server restarts.
+Expenses are stored in MongoDB Atlas, so data stays saved after server restarts.
 - There is no user login, so all visitors share the same expense list.
