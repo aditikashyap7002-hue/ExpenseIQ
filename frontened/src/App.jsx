@@ -1,76 +1,90 @@
 import { useState, useEffect } from 'react'
 
-function App() {
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5001'
+
+export default function App() {
+  const [list, setList] = useState([])
   const [title, setTitle] = useState('')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState('Food')
-  const [list, setList] = useState([])
-  const [budget, setBudget] = useState(5000)
-  const [search, setSearch] = useState('')
-
-  const total = list.reduce((s, x) => s + Number(x.amount), 0)
-  const left = budget - total
-  const cats = ['Food', 'Travel', 'Shopping', 'Bills', 'Other']
-  const filtered = list.filter(x => x.title.toLowerCase().includes(search.toLowerCase()))
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/expenses')
+    fetch(API + '/api/expenses')
       .then(r => r.json())
-      .then(setList)
+      .then(data => setList(Array.isArray(data) ? data : []))
+      .catch(() => setList([]))
   }, [])
 
   async function add() {
     if (!title || !amount) return
     const date = new Date().toLocaleDateString('en-IN')
-    const r = await fetch('http://localhost:5001/api/expenses', {
+    const r = await fetch(API + '/api/expenses', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, amount, category, date })
+      body: JSON.stringify({ title, amount: Number(amount), category, date })
     })
-    setList([...list, await r.json()])
+    const saved = await r.json()
+    setList([...list, saved])
     setTitle('')
     setAmount('')
   }
 
   async function del(id) {
-    await fetch('http://localhost:5001/api/expenses/' + id, { method: 'DELETE' })
-    setList(list.filter(x => x.id !== id))
+    await fetch(API + '/api/expenses/' + id, { method: 'DELETE' })
+    setList(list.filter(x => x._id !== id && x.id !== id))
   }
 
+  const total = list.reduce((sum, x) => sum + Number(x.amount || 0), 0)
+
   return (
-    <div>
-      <h1>ExpenseIQ</h1>
-      <h2>Total Expense: Rs {total}</h2>
+    <div style={{ maxWidth: 500, margin: '30px auto', fontFamily: 'sans-serif', padding: 20 }}>
+      <h1>Expense Tracker</h1>
+      <h3>Total: Rs. {total}</h3>
 
-      <p><span>Monthly Budget</span>
-        <input style={{ width: '100px', margin: 0 }} type="number" value={budget} onChange={e => setBudget(e.target.value)} />
-      </p>
-      <p><span>{left >= 0 ? 'Remaining' : 'Over Budget'}</span>
-        <b style={{ color: left >= 0 ? 'green' : 'red' }}>Rs {Math.abs(left)}</b>
-      </p>
-
-      {cats.map(c => {
-        const t = list.filter(x => x.category === c).reduce((s, x) => s + Number(x.amount), 0)
-        return t > 0 && <p key={c}><span>{c}</span><b>Rs {t}</b></p>
-      })}
-
-      <input placeholder="Expense name" value={title} onChange={e => setTitle(e.target.value)} />
-      <input placeholder="Amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} />
-      <select value={category} onChange={e => setCategory(e.target.value)}>
-        {cats.map(c => <option key={c}>{c}</option>)}
+      <input
+        placeholder="Title"
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+        style={{ display: 'block', width: '100%', padding: 10, marginBottom: 10 }}
+      />
+      <input
+        placeholder="Amount"
+        type="number"
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        style={{ display: 'block', width: '100%', padding: 10, marginBottom: 10 }}
+      />
+      <select
+        value={category}
+        onChange={e => setCategory(e.target.value)}
+        style={{ display: 'block', width: '100%', padding: 10, marginBottom: 10 }}
+      >
+        <option>Food</option>
+        <option>Travel</option>
+        <option>Shopping</option>
+        <option>Bills</option>
+        <option>Other</option>
       </select>
-      <button onClick={add}>Add Expense</button>
+      <button onClick={add} style={{ width: '100%', padding: 10, cursor: 'pointer' }}>
+        Add Expense
+      </button>
 
-      <input placeholder="Search expense..." value={search} onChange={e => setSearch(e.target.value)} />
-
-      {filtered.map(x => (
-        <p key={x.id}>
-          <span>{x.title} ({x.category}) - Rs {x.amount} {x.date ? '| ' + x.date : ''}</span>
-          <button onClick={() => del(x.id)}>Delete</button>
-        </p>
-      ))}
+      <div style={{ marginTop: 20 }}>
+        {list.map(x => (
+          <div
+            key={x._id || x.id}
+            style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #ddd' }}
+          >
+            <span>
+              {x.title} - {x.category} - {x.date}
+            </span>
+            <span>
+              Rs. {x.amount}{' '}
+              <button onClick={() => del(x._id || x.id)}>Delete</button>
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
-
-export default App
