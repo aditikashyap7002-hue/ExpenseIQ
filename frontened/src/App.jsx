@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001'
+const API = 'https://expenseiq-backend-u8u0.onrender.com'
 
 export default function App() {
   const [list, setList] = useState([])
